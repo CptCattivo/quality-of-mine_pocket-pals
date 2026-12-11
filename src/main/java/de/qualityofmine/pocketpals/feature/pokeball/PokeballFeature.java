@@ -25,13 +25,15 @@ public final class PokeballFeature implements Feature {
 		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			ItemStack ball = player.getItemInHand(hand);
-			// Der Rechtsklick gilt dem Ball, auch bei Haustieren, die sonst sitzen oder aufsteigen würden
-			if (player.isSpectator() || !Pokeballs.isEmpty(ball) || !ThrownPokeball.canCapture(entity, player)
-				|| !(entity instanceof Mob animal) || !ThrownPokeball.isKnown(animal)) {
+			// Der Rechtsklick gilt dem Ball, auch bei Haustieren, die sonst sitzen oder aufsteigen würden, und bei
+			// Dorfbewohnern, die sonst ihr Handelsmenü öffnen. Ohne Wurf geht das nur, wenn der Fang ohnehin sicher ist.
+			if (player.isSpectator() || !(ball.getItem() instanceof PokeballItem item) || item.isFilled()
+				|| !ThrownPokeball.canCapture(entity, player, item.type()) || !(entity instanceof Mob animal)
+				|| !(ThrownPokeball.isKnown(animal) || item.type().alwaysCatches())) {
 				return InteractionResult.PASS;
 			}
 			if (level instanceof ServerLevel server) {
-				ThrownPokeball.captureKnown(server, player, ball, animal);
+				ThrownPokeball.captureDirectly(server, player, ball, animal);
 				ball.consume(1, player);
 			}
 			return InteractionResult.SUCCESS;

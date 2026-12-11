@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"T": "minecraft:totem_of_undying",
+		"B": "minecraft:emerald_block",
+		"H": "qualityofmine:hyperball",
+		"E": "minecraft:echo_shard"
+	},
+	"pattern": [
+		" T ",
+		"BHB",
+		"EEE"
+	],
+	"result": {
+		"id": "qualityofmine:trader_ball"
+	}
+}

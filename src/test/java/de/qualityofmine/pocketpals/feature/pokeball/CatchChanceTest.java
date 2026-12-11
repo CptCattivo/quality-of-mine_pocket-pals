@@ -44,6 +44,12 @@ class CatchChanceTest {
 	}
 
 	@Test
+	void traderBallAlwaysCatches() {
+		assertEquals(1.0, CatchChance.of(BallType.TRADER_BALL, 20.0F, 20.0F, false), TOLERANCE);
+		assertEquals(1.0, CatchChance.of(BallType.TRADER_BALL, 1.0F, 20.0F, true), TOLERANCE, "Auch Boni heben die Chance nicht über 1,0");
+	}
+
+	@Test
 	void zeroMaxHealthDoesNotBreak() {
 		assertEquals(BallType.POKEBALL.baseChance(), CatchChance.of(BallType.POKEBALL, 0.0F, 0.0F, false), TOLERANCE);
 	}

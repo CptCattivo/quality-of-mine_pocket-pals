@@ -4,6 +4,8 @@
 	"entity.qualityofmine.pokeball": "Pokéball",
 	"item.qualityofmine.superball": "Great Ball",
 	"item.qualityofmine.hyperball": "Ultra Ball",
+	"item.qualityofmine.trader_ball": "Trader Ball",
+	"item.qualityofmine.trader_ball.villager": "%s, %s",
 	"item.qualityofmine.belt": "Belt",
 	"key.qualityofmine.throw_belt_ball": "Use belt or bandolier",
 	"key.category.qualityofmine.pocketpals": "Pocket Pals",

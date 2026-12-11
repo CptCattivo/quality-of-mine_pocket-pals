@@ -16,6 +16,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -88,20 +89,22 @@ public class ThrownPokeball extends ThrowableItemProjectile {
 		return animal.entityTags().contains(CAUGHT_TAG);
 	}
 
-	/** Fremde Haustiere sind tabu. Ihr Besitzer darf sie aber fangen, zum Beispiel für den Umzug. */
-	/** Lässt sich das Lebewesen fangen? Nur fangbare Arten, lebend und keine fremden Haustiere. */
-	public static boolean canCapture(final Entity entity, final Entity thrower) {
-		if (!(entity instanceof Mob animal) || !Catchables.isCatchable(animal) || !animal.isAlive()) {
+	/**
+	 * Lässt sich das Lebewesen mit diesem Ball fangen? Nur Arten, die der Ball fängt, lebend und keine fremden Haustiere.
+	 * Ihr Besitzer darf Haustiere aber fangen, zum Beispiel für den Umzug.
+	 */
+	public static boolean canCapture(final Entity entity, final Entity thrower, final BallType ball) {
+		if (!(entity instanceof Mob animal) || !Catchables.isCatchable(animal, ball) || !animal.isAlive()) {
 			return false;
 		}
 		return !(animal instanceof OwnableEntity pet) || pet.getOwner() == null || pet.getOwner() == thrower;
 	}
 
 	/**
-	 * Fängt ein bekanntes Tier sofort mit der Animation: Der Ball erscheint am Tier, es verschwindet darin und der Ball
-	 * klickt zu. Der Aufrufer nimmt den Ball aus der Hand.
+	 * Fängt ein Tier ohne Wurf mit der Animation: Der Ball erscheint am Tier, es verschwindet darin und der Ball
+	 * klickt zu. Gedacht für Fänge, die sicher gelingen. Der Aufrufer nimmt den Ball aus der Hand.
 	 */
-	public static void captureKnown(final ServerLevel server, final Player player, final ItemStack ball, final Mob animal) {
+	public static void captureDirectly(final ServerLevel server, final Player player, final ItemStack ball, final Mob animal) {
 		ThrownPokeball thrown = new ThrownPokeball(server, player, ball.copyWithCount(1));
 		thrown.setPos(animal.position().add(0.0, animal.getBbHeight() / 2.0, 0.0));
 		server.addFreshEntity(thrown);
@@ -141,7 +144,7 @@ public class ThrownPokeball extends ThrowableItemProjectile {
 		Entity target = result.getEntity();
 		if (Pokeballs.isFilled(getItem())) {
 			startRelease(result.getLocation());
-		} else if (canCapture(target, getOwner()) && target instanceof Mob animal) {
+		} else if (canCapture(target, getOwner(), ballType()) && target instanceof Mob animal) {
 			startCapture(animal);
 		} else {
 			dropBall();
@@ -188,6 +191,12 @@ public class ThrownPokeball extends ThrowableItemProjectile {
 		animal.stopRiding();
 		if (animal.isLeashed()) {
 			animal.dropLeash();
+		}
+		if (animal instanceof Villager villager) {
+			VillagerCatch.detach(villager);
+			if (getOwner() instanceof Player player) {
+				VillagerCatch.alertWitnesses(server, villager, player);
+			}
 		}
 		if (success) {
 			animal.addTag(CAUGHT_TAG);

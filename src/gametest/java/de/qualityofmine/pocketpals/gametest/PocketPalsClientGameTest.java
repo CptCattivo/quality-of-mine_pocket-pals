@@ -46,6 +46,11 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.ai.gossip.GossipType;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
@@ -130,6 +135,7 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 			testBallUpgrades(server);
 			testRecaptureAndFlee(context, server);
 			testWaterCreatures(context, server);
+			testTraderBall(context, server);
 			testBelt(server);
 			testBeltClick(context, server);
 			testQuiver(context, server);
@@ -300,6 +306,12 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 		check(craft(server, ring(new ItemStack(Items.GOLD_INGOT), pokeball), 3, 3).isEmpty(), "Aus dem Pokéball wird mit Gold nichts");
 		check(craft(server, ring(new ItemStack(Items.LAPIS_LAZULI), filledSheepBall(BallType.POKEBALL)), 3, 3).isEmpty(),
 			"Ein voller Ball lässt sich nicht aufwerten, sonst ginge das Tier verloren");
+		List<ItemStack> traderGrid = List.of(
+			ItemStack.EMPTY, new ItemStack(Items.TOTEM_OF_UNDYING), ItemStack.EMPTY,
+			new ItemStack(Items.EMERALD_BLOCK), new ItemStack(Pokeballs.empty(BallType.HYPERBALL)), new ItemStack(Items.EMERALD_BLOCK),
+			new ItemStack(Items.ECHO_SHARD), new ItemStack(Items.ECHO_SHARD), new ItemStack(Items.ECHO_SHARD));
+		check(craft(server, traderGrid, 3, 3).is(Pokeballs.empty(BallType.TRADER_BALL)),
+			"Hyperball mit Totem, Smaragdblöcken und Echoscherben wird zum Händlerball");
 		check(craft(server, List.of(new ItemStack(Items.LEATHER), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.LEATHER)), 3, 1).is(Belts.BELT),
 			"Leder, Eisen, Leder ergibt einen Gürtel");
 	}
@@ -402,7 +414,7 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 			boolean catchable = server.computeOnServer(s -> {
 				ServerPlayer player = player(s);
 				net.minecraft.world.entity.Entity entity = entry.getKey().create(player.level(), EntitySpawnReason.COMMAND);
-				return ThrownPokeball.canCapture(entity, player);
+				return ThrownPokeball.canCapture(entity, player, BallType.POKEBALL);
 			});
 			check(catchable == entry.getValue(), EntityType.getKey(entry.getKey()).getPath() + (entry.getValue() ? " ist fangbar" : " ist nicht fangbar"));
 		}
@@ -441,6 +453,117 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 			"Der freigelassene Kabeljau ist wieder in der Welt");
 		server.runCommand("kill @e[type=minecraft:cod]");
 		server.waitFor(s -> player(s).level().getEntitiesOfClass(ThrownPokeball.class, around(player(s))).isEmpty(), 100);
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runCommand("clear @a");
+	}
+
+	/**
+	 * Der Händlerball fängt nur Dorfbewohner, immer beim ersten Wurf. Beruf, Stufe und Angebote bleiben, schlechter Ruf
+	 * und Arbeitsplatz sind danach vergessen. Ein Eisengolem des Dorfs, der zusieht, greift den Fänger an.
+	 */
+	private static void testTraderBall(final ClientGameTestContext context, final TestServerContext server) {
+		flattenArea(server);
+		server.runCommand("clear @a");
+		server.runCommand("kill @e[type=minecraft:item]");
+
+		Map<EntityType<?>, Boolean> expected = new java.util.LinkedHashMap<>();
+		expected.put(EntityTypes.VILLAGER, true);
+		expected.put(EntityTypes.WANDERING_TRADER, false);
+		expected.put(EntityTypes.ZOMBIE_VILLAGER, false);
+		expected.put(EntityTypes.SHEEP, false);
+		expected.put(EntityTypes.IRON_GOLEM, false);
+		for (Map.Entry<EntityType<?>, Boolean> entry : expected.entrySet()) {
+			boolean catchable = server.computeOnServer(s -> ThrownPokeball.canCapture(
+				entry.getKey().create(player(s).level(), EntitySpawnReason.COMMAND), player(s), BallType.TRADER_BALL));
+			check(catchable == entry.getValue(), "Händlerball: " + EntityType.getKey(entry.getKey()).getPath()
+				+ (entry.getValue() ? " ist fangbar" : " ist nicht fangbar"));
+		}
+
+		// Ein Bibliothekar auf Stufe 3, der den Spieler nicht mag, daneben ein Golem des Dorfs und ein selbst gebauter
+		int offers = server.computeOnServer(s -> {
+			ServerPlayer player = player(s);
+			Villager villager = EntityTypes.VILLAGER.create(player.level(), EntitySpawnReason.COMMAND);
+			villager.snapTo(player.getX() + 5, player.getY(), player.getZ(), 0.0F, 0.0F);
+			villager.setNoAi(true);
+			player.level().addFreshEntity(villager);
+			villager.setVillagerData(villager.getVillagerData().withProfession(s.registryAccess(), VillagerProfession.LIBRARIAN).withLevel(3));
+			villager.getGossips().add(player.getUUID(), GossipType.MAJOR_NEGATIVE, 20);
+			villager.getGossips().add(player.getUUID(), GossipType.TRADING, 10);
+			villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, GlobalPos.of(player.level().dimension(), villager.blockPosition().east(3)));
+			for (boolean playerCreated : new boolean[] {false, true}) {
+				IronGolem golem = EntityTypes.IRON_GOLEM.create(player.level(), EntitySpawnReason.COMMAND);
+				golem.snapTo(player.getX() + 8, player.getY(), player.getZ() + (playerCreated ? 2 : -2), 0.0F, 0.0F);
+				golem.setPlayerCreated(playerCreated);
+				golem.setNoAi(true);
+				player.level().addFreshEntity(golem);
+			}
+			return villager.getOffers().size();
+		});
+		check(offers > 0 && server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Villager.class, around(player(s)))
+			.getFirst().getPlayerReputation(player(s)) < 0), "Der Bibliothekar hat Angebote und mag den Spieler nicht");
+		context.waitTicks(2);
+
+		// Erster Wurf, und der Fang gelingt: Der Ball wackelt nicht ins Ungewisse
+		double[] target = server.computeOnServer(s -> {
+			Villager villager = player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).getFirst();
+			return new double[] {villager.getX(), villager.getY() + villager.getBbHeight() / 2.0, villager.getZ()};
+		});
+		throwBall(server, new ItemStack(Pokeballs.empty(BallType.TRADER_BALL)), target[0], target[1], target[2]);
+		server.waitFor(s -> player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).isEmpty(), 100);
+		check(server.computeOnServer(s -> {
+			List<IronGolem> golems = player(s).level().getEntitiesOfClass(IronGolem.class, around(player(s)));
+			return golems.stream().allMatch(golem -> golem.isPlayerCreated() ? golem.getTarget() == null : golem.getTarget() == player(s));
+		}), "Der Golem des Dorfs greift den Fänger an, der selbst gebaute schaut weg");
+		server.runCommand("kill @e[type=minecraft:iron_golem]");
+		server.waitFor(s -> player(s).level().getEntitiesOfClass(ThrownPokeball.class, around(player(s))).isEmpty(), 300);
+		List<ItemEntity> items = filledBallItems(server);
+		check(items.size() == 1, "Der Händlerball fängt den Dorfbewohner beim ersten Wurf");
+		ItemStack ball = server.computeOnServer(s -> items.getFirst().getItem().copy());
+		check(ball.is(Pokeballs.filledItem(BallType.TRADER_BALL)), "Es ist ein voller Händlerball");
+		String name = context.computeOnClient(m -> ball.getHoverName().getString());
+		String profession = context.computeOnClient(m -> Component.translatable("entity.minecraft.villager.librarian").getString());
+		String level = context.computeOnClient(m -> Component.translatable("merchant.level.3").getString());
+		LOGGER.info("[QoM-Test] Name des vollen Händlerballs: {}", name);
+		check(name.contains("(" + profession + ", " + level + ")"), "Beruf und Stufe stehen im Namen des Balls");
+
+		// Freilassen: Beruf, Stufe, Angebote und guter Ruf bleiben, schlechter Ruf und Arbeitsplatz sind weg
+		server.runCommand("kill @e[type=minecraft:item]");
+		throwBall(server, ball, server.computeOnServer(s -> player(s).getX() + 5), server.computeOnServer(s -> player(s).getY()), server.computeOnServer(s -> player(s).getZ()));
+		server.waitFor(s -> !player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).isEmpty(), 200);
+		check(server.computeOnServer(s -> {
+			Villager villager = player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).getFirst();
+			return villager.getVillagerData().profession().is(VillagerProfession.LIBRARIAN) && villager.getVillagerData().level() == 3
+				&& villager.getOffers().size() == offers;
+		}), "Der freigelassene Dorfbewohner ist weiter Bibliothekar auf Stufe 3 mit denselben Angeboten");
+		check(server.computeOnServer(s -> {
+			Villager villager = player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).getFirst();
+			return villager.getGossips().getReputation(player(s).getUUID(), type -> type == GossipType.MAJOR_NEGATIVE || type == GossipType.MINOR_NEGATIVE) == 0
+				&& villager.getGossips().getReputation(player(s).getUUID(), type -> type == GossipType.TRADING) > 0;
+		}), "Schlechter Ruf ist vergessen, guter Ruf aus dem Handel bleibt");
+		check(server.computeOnServer(s -> player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).getFirst()
+			.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty()), "Der alte Arbeitsplatz ist vergessen");
+
+		// Ein Dorfbewohner, der schon im Ball war, geht per Rechtsklick wieder hinein, statt das Handelsmenü zu öffnen
+		server.waitFor(s -> player(s).level().getEntitiesOfClass(ThrownPokeball.class, around(player(s))).isEmpty(), 100);
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runCommand("item replace entity @a weapon.mainhand with qualityofmine:trader_ball 1");
+		InteractionResult result = server.computeOnServer(s -> UseEntityCallback.EVENT.invoker().interact(player(s), player(s).level(),
+			InteractionHand.MAIN_HAND, player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).getFirst(), null));
+		check(result == InteractionResult.SUCCESS, "Rechtsklick mit dem Händlerball fängt den Dorfbewohner");
+		server.waitFor(s -> player(s).level().getEntitiesOfClass(ThrownPokeball.class, around(player(s))).isEmpty(), 200);
+		check(filledBallItems(server).size() == 1, "Auch der Rechtsklick ergibt einen vollen Händlerball");
+
+		// Mit dem Pokéball passiert beim Dorfbewohner nichts
+		server.runOnServer(s -> {
+			Villager villager = EntityTypes.VILLAGER.create(player(s).level(), EntitySpawnReason.COMMAND);
+			villager.snapTo(player(s).getX() + 3, player(s).getY(), player(s).getZ(), 0.0F, 0.0F);
+			player(s).level().addFreshEntity(villager);
+		});
+		server.runCommand("item replace entity @a weapon.mainhand with qualityofmine:pokeball 1");
+		check(server.computeOnServer(s -> UseEntityCallback.EVENT.invoker().interact(player(s), player(s).level(),
+			InteractionHand.MAIN_HAND, player(s).level().getEntitiesOfClass(Villager.class, around(player(s))).getFirst(), null)) == InteractionResult.PASS,
+			"Der Pokéball fängt keine Dorfbewohner");
+		server.runCommand("kill @e[type=minecraft:villager]");
 		server.runCommand("kill @e[type=minecraft:item]");
 		server.runCommand("clear @a");
 	}

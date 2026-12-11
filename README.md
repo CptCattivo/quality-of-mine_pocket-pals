@@ -1,6 +1,6 @@
 # Pocket Pals
 
-Pokébälle zum Fangen und Mitnehmen von Tieren (Pokéball, Superball, Hyperball) und ein Gürtel mit 6 Plätzen für Bälle mit Tier. Dazu ein Köcher mit 6 Plätzen für Pfeile und ein Trankgurt mit 6 Plätzen für Tränke.
+Pokébälle zum Fangen und Mitnehmen von Tieren (Pokéball, Superball, Hyperball), ein Händlerball für Dorfbewohner und ein Gürtel mit 6 Plätzen für Bälle mit Tier. Dazu ein Köcher mit 6 Plätzen für Pfeile und ein Trankgurt mit 6 Plätzen für Tränke.
 
 Teil der Mod-Reihe *Quality of Mine*. Jedes Feature des früheren Gesamt-Mods ist jetzt eine eigene Mod, die sich einzeln
 installieren lässt. Alle Mods der Reihe laufen auf Einzelspielerwelten und auf Mehrspieler-Servern und funktionieren
@@ -13,7 +13,7 @@ unabhängig voneinander.
 | Wide Hotbar | `wide-hotbar` | Item-Leiste mit 11 Plätzen |
 | Sleep Lapse | `sleep-lapse` | Zeitraffer beim Schlafen |
 | Breeding Break | `breeding-break` | Ruhepause nach der Paarung |
-| Pocket Pals (diese Mod) | `pocket-pals` | Bälle zum Fangen von Tieren, Gürtel dafür, Köcher für Pfeile und Trankgurt für Tränke |
+| Pocket Pals (diese Mod) | `pocket-pals` | Bälle zum Fangen von Tieren und Dorfbewohnern, Gürtel dafür, Köcher für Pfeile und Trankgurt für Tränke |
 | Cart Sorter | `cart-sorter` | Lager, in das Loren ihre Ladung selbst einsortieren, auch in Sammelkisten |
 | Little Touches | `little-touches` | Kleine Verbesserungen wie Doppeltüren, die sich gemeinsam öffnen |
 
@@ -25,7 +25,7 @@ Voraussetzungen:
 - Minecraft Java Edition mit dem offiziellen Launcher
 - Java 25 (eine JRE reicht für die Installation)
 
-Das Repository ist privat. Die Installationsdateien `installieren.cmd` und `pocket-pals-3.3.0.jar` werden
+Das Repository ist privat. Die Installationsdateien `installieren.cmd` und `pocket-pals-3.4.0.jar` werden
 direkt weitergegeben, zum Beispiel als ZIP-Datei.
 
 1. **Sichere deine Welten.** Kopiere dazu den Ordner `%APPDATA%\.minecraft\saves` an einen anderen Ort.
@@ -57,7 +57,7 @@ Beide würden dieselben Inhalte anmelden. Die Mod meldet das beim Start mit eine
 
 - **Update:** Neue `installieren.cmd` und neue JAR in einen Ordner legen und das Skript erneut ausführen. Die alte Version dieser Mod wird ersetzt.
   Wer selbst baut, führt vorher `gradlew build` aus.
-- **Deinstallation:** `%APPDATA%\.minecraft\mods\pocket-pals-3.3.0.jar` löschen.
+- **Deinstallation:** `%APPDATA%\.minecraft\mods\pocket-pals-3.4.0.jar` löschen.
 
 Ohne die Mod verschwindet aus einer Welt alles, was zu ihr gehört: alle Bälle samt gefangener Tiere, alle Gürtel, alle Köcher samt Pfeilen und alle Trankgurte samt Tränken darin.
 
@@ -77,7 +77,7 @@ mit einer Meldung ab, die alle abweichenden Mods der Reihe mit beiden Versionen 
 
 2. Starte den Server einmal mit `java -jar fabric-server-launch.jar nogui` und stimme der Mojang-EULA in `eula.txt` zu
    (`eula=true`). Das ist deine Entscheidung als Betreiber.
-3. Kopiere `pocket-pals-3.3.0.jar` in den Ordner `mods` des Servers. Die Fabric API steckt bereits im Mod.
+3. Kopiere `pocket-pals-3.4.0.jar` in den Ordner `mods` des Servers. Die Fabric API steckt bereits im Mod.
 4. Starte den Server neu. Deine Mitspieler installieren den Mod wie oben beschrieben mit `installieren.cmd`.
 
 Das Update läuft genauso: alte JAR im Ordner `mods` des Servers durch die neue ersetzen und alle Mitspieler
@@ -113,8 +113,8 @@ Bälle zum Fangen und Mitnehmen von Tieren, wie im Anime. Rechtsklick wirft sie 
   das Tier wirkt genauso.
 - **Welche Lebewesen:** Alle Tiere wie Kuh, Schaf, Pferd, Wolf oder Katze, dazu die Wassertiere (Fische, Kaulquappen, Tintenfische,
   Delfine, Axolotl und Nautilus), Fledermäuse, der Hilfsgeist (Allay) sowie Eisen-, Schnee- und Kupfergolem. Nicht fangbar sind
-  Monster, auch solche, die das Spiel als Tier oder Golem führt (Hoglin, Zombie-Nautilus, Shulker), sowie Dorfbewohner und
-  wandernde Händler. Haustiere eines anderen Spielers sind tabu.
+  Monster, auch solche, die das Spiel als Tier oder Golem führt (Hoglin, Zombie-Nautilus, Shulker), sowie Dorfbewohner (dafür gibt
+  es den Händlerball) und wandernde Händler. Haustiere eines anderen Spielers sind tabu.
 - **Wassertiere an Land:** Wer einen Fisch oder Delfin an Land freilässt, setzt ihn aufs Trockene. Wie im Originalspiel
   zappeln Fische dort und sterben bald, Delfine trocknen nach 2 Minuten aus.
 - **Zähmung:** Ein wildes Tier, das man zähmen kann (Wolf, Katze, Papagei, Pferd, Esel und so weiter), ist nach einem gelungenen Fang
@@ -124,6 +124,27 @@ Bälle zum Fangen und Mitnehmen von Tieren, wie im Anime. Rechtsklick wirft sie 
 - **Freilassen:** Rechtsklick mit dem vollen Ball. Wo er auftrifft, öffnet er sich und das Tier erscheint. Der leere Ball
   bleibt liegen und lässt sich wieder verwenden.
 - Ein Ball, der nichts Fangbares trifft, geht nicht verloren, sondern liegt am Boden.
+
+### Händlerball
+
+Der einzige Ball, der Dorfbewohner fängt, mit und ohne Beruf. Tiere fängt er nicht, und Pokéball, Superball und Hyperball
+fangen keine Dorfbewohner. So lassen sich Händler mit guten Angeboten ohne Lore oder Boot umziehen.
+
+| Ball | Rezept | Chance |
+|---|---|---|
+| Händlerball | oben in der Mitte 1 Totem der Unsterblichkeit, in der Mitte links und rechts je 1 Smaragdblock und dazwischen 1 Hyperball, unten 3 Echoscherben | 100 % |
+
+- **Fangen:** Werfen oder, aus der Nähe, mit dem Ball in der Hand mit der rechten Maustaste auf den Dorfbewohner klicken.
+  Der Fang gelingt immer, der Dorfbewohner bricht nie aus. Der Rechtsklick öffnet dann nicht das Handelsmenü.
+- **Was bleibt:** Beruf, Stufe, Erfahrung, Handelsangebote samt Preisen, Name und Alter. Der volle Ball zeigt Beruf und
+  Stufe, zum Beispiel *Händlerball (Bibliothekar, Geselle)*.
+- **Was er vergisst:** Arbeitsplatz, Bett und Treffpunkt werden beim Fang frei, andere Dorfbewohner können sie nutzen.
+  Nach dem Freilassen sucht er sich neue. Wer einen festen Beruf hat (ab dem ersten Handel), behält ihn dabei.
+- **Ruf:** Schlechter Ruf ist nach dem Fang vergessen, der Dorfbewohner ist wieder neutral. Guter Ruf, etwa aus Handel
+  oder einer Heilung vom Zombie, bleibt.
+- **Zeugen:** Sieht ein Eisengolem des Dorfs den Fang (bis 16 Blöcke), greift er den Fänger an wie nach einem Schlag auf
+  den Dorfbewohner. Selbst gebaute Golems schauen weg, im Kreativ-Modus greift kein Golem an. Ohne Zeugen geht es also leichter.
+- Wandernde Händler und Zombie-Dorfbewohner lassen sich nicht fangen.
 
 ### Gürtel
 
@@ -198,7 +219,7 @@ gradlew productionClientTest
 
 | Befehl | Zweck |
 |---|---|
-| `build` | Baut `build\libs\pocket-pals-3.3.0.jar` und führt die Unit-Tests aus |
+| `build` | Baut `build\libs\pocket-pals-3.4.0.jar` und führt die Unit-Tests aus |
 | `test` | Unit-Tests der Logik |
 | `runClient` | Startet das Spiel mit dem Mod in einem eigenen Testordner |
 | `runClientGameTest` | Spielt Pocket Pals automatisch im echten Spiel durch, anschließend gegen einen echten dedizierten Server (Beitritt mit Versionsabfrage) |

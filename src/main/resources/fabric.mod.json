@@ -3,7 +3,7 @@
 	"id": "pocketpals",
 	"version": "${version}",
 	"name": "Pocket Pals",
-	"description": "Pokébälle zum Fangen und Mitnehmen von Tieren (Pokéball, Superball, Hyperball) und ein Gürtel mit 6 Plätzen für Bälle mit Tier.",
+	"description": "Pokébälle zum Fangen und Mitnehmen von Tieren (Pokéball, Superball, Hyperball), ein Händlerball für Dorfbewohner und ein Gürtel mit 6 Plätzen für Bälle mit Tier.",
 	"authors": [
 		"Christian"
 	],

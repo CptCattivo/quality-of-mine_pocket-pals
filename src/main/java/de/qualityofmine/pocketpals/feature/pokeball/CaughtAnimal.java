@@ -17,6 +17,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -45,8 +46,14 @@ public record CaughtAnimal(Identifier type, CompoundTag data) {
 		return new CaughtAnimal(EntityType.getKey(animal.getType()), output.buildResult());
 	}
 
-	/** Der Name des Tiers, zum Beispiel „Schaf“. */
+	/** Der Name des Tiers, zum Beispiel „Schaf“. Bei einem Dorfbewohner mit Beruf stattdessen Beruf und Stufe. */
 	public Component displayName() {
+		if (type.equals(EntityType.getKey(EntityTypes.VILLAGER))) {
+			Optional<Component> villager = VillagerName.describe(data);
+			if (villager.isPresent()) {
+				return villager.get();
+			}
+		}
 		return BuiltInRegistries.ENTITY_TYPE.getOptional(type)
 			.map(EntityType::getDescription)
 			.orElseGet(() -> Component.literal(type.toString()));
