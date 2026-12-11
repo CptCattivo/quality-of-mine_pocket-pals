@@ -289,7 +289,9 @@ public class ThrownPokeball extends ThrowableItemProjectile {
 	 */
 	public static void provoke(final Entity animal, final Entity attacker, final Entity source) {
 		float damage = animal instanceof LivingEntity living ? Math.min(PROVOKE_DAMAGE, living.getHealth() - 0.5F) : 0.0F;
-		animal.hurt(animal.damageSources().thrown(source, attacker), Math.max(damage, 0.0F));
+		if (animal.level() instanceof ServerLevel level) {
+			animal.hurtServer(level, animal.damageSources().thrown(source, attacker), Math.max(damage, 0.0F));
+		}
 	}
 
 	// --- Freilassen ----------------------------------------------------------------------------------------------

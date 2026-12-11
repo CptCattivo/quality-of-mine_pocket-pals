@@ -48,11 +48,10 @@ public final class BeltFeature implements Feature {
 	private static final int HOTBAR_SIZE = 9;
 	private static final int OFFHAND_SLOT = 40;
 
-	private static final AttachmentType<BeltHolder> HOLDER = AttachmentRegistry.<BeltHolder>builder()
-		.initializer(BeltHolder::new)
-		.persistent(BeltHolder.CODEC)
-		.copyOnDeath()
-		.buildAndRegister(PocketPals.id("belt"));
+	private static final AttachmentType<BeltHolder> HOLDER = AttachmentRegistry.create(PocketPals.id("belt"), builder -> builder
+			.initializer(BeltHolder::new)
+			.persistent(BeltHolder.CODEC)
+			.copyOnDeath());
 
 	public static BeltHolder holderOf(final Player player) {
 		return player.getAttachedOrCreate(HOLDER);

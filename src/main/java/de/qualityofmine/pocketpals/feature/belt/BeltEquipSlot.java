@@ -6,7 +6,8 @@ import net.minecraft.world.item.ItemStack;
 /** Der Platz im Inventar, auf dem Gürtel, Köcher oder Trankgurt getragen werden. Er nimmt nur diese an. */
 public final class BeltEquipSlot extends Slot {
 	BeltEquipSlot(final BeltEquipContainer container) {
-		super(container, 0, BeltFeature.EQUIP_X, BeltFeature.EQUIP_Y);
+		// Wie der Platz der Zweithand: Ausrüstung
+		super(container, 0, BeltFeature.EQUIP_X, BeltFeature.EQUIP_Y, Section.EQUIPMENT);
 	}
 
 	@Override

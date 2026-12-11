@@ -3,7 +3,7 @@ package de.qualityofmine.pocketpals.feature.belt;
 import de.qualityofmine.pocketpals.PocketPals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -24,7 +24,7 @@ public final class BeltPanel {
 	}
 
 	public static void extract(final GuiGraphicsExtractor graphics, final int leftPos, final int topPos) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, leftPos + BeltFeature.EQUIP_X - 1, topPos + BeltFeature.EQUIP_Y - 1,
+		graphics.blit(GuiPipeline.TEXTURED, SLOT_TEXTURE, leftPos + BeltFeature.EQUIP_X - 1, topPos + BeltFeature.EQUIP_Y - 1,
 			0.0F, 0.0F, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
 		Player player = Minecraft.getInstance().player;
 		// Die 6 Plätze gibt es nur mit angelegtem Gürtel, Köcher oder Trankgurt
@@ -35,7 +35,7 @@ public final class BeltPanel {
 
 	/** Der Hintergrund der 6 Plätze, {@code x} und {@code y} sind die Position des ersten Platzes. */
 	public static void extractContentPanel(final GuiGraphicsExtractor graphics, final int x, final int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, PANEL_TEXTURE, x - PANEL_BORDER, y - PANEL_BORDER,
+		graphics.blit(GuiPipeline.TEXTURED, PANEL_TEXTURE, x - PANEL_BORDER, y - PANEL_BORDER,
 			0.0F, 0.0F, PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
 	}
 }

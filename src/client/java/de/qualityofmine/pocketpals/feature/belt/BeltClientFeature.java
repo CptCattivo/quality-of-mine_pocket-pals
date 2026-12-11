@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ScrollWheelHandler;
@@ -136,7 +135,7 @@ public final class BeltClientFeature implements Feature {
 		BandolierItem.tickDrinking(minecraft.player);
 	}
 
-	private static void extract(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+	private static void extract(final GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!isBeltVisible(minecraft)) {
 			return;

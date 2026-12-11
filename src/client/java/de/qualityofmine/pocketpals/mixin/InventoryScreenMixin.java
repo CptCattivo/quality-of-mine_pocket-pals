@@ -20,7 +20,7 @@ abstract class InventoryScreenMixin extends AbstractRecipeBookScreen<InventoryMe
 	}
 
 	@Inject(method = "extractBackground", at = @At("TAIL"))
-	private void pocketpals$extractBeltPanel(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a, final CallbackInfo ci) {
+	private void pocketpals$extractBeltPanel(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
 		BeltPanel.extract(graphics, this.leftPos, this.topPos);
 	}
 }
