@@ -8,7 +8,8 @@
 		"InventoryScreenMixin",
 		"LocalPlayerMixin",
 		"MinecraftMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"SlotGroupMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

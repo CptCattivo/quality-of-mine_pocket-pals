@@ -68,6 +68,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -105,6 +106,8 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 	private static final int MAX_TICKS_AFTER_SKIP = 100;
 	private static final int IMAGE_WIDTH = 176;
 	private static final int IMAGE_HEIGHT = 166;
+	/** Höhe der Oberfläche einer einfachen Truhe mit drei Reihen. */
+	private static final int CHEST_IMAGE_HEIGHT = 168;
 	private static final double WALK_SPEED = 0.1;
 	private static final double SPEED_TOLERANCE = 0.0001;
 	/** Im Test laufen Client und Server im Gleichschritt. Eine kurze Restnacht reicht und spart Minuten. */
@@ -141,6 +144,7 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 			testQuiver(context, server);
 			testBandolier(context, server);
 			testBeltInMenus(context, server);
+			testBundleScrollInMenus(context, server);
 			testBeltDeath(context, server);
 		}
 	}
@@ -970,6 +974,48 @@ public final class PocketPalsClientGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> beltSlot(s, 0).set(ItemStack.EMPTY));
 		server.runCommand("kill @e[type=minecraft:item]");
 		server.runCommand("clear @a");
+	}
+
+	/**
+	 * Mausrad über einem Bündel wählt dessen Item, auch in Menüs, die die Plätze des Gürtels bekommen. Seit 26.4 geht das
+	 * Mausrad an die erste Slot-Gruppe, deren Rechteck die Maus enthält, auch wenn ihre Slots dort gar nicht liegen.
+	 */
+	private static void testBundleScrollInMenus(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("clear @a");
+		server.runCommand("give @a minecraft:bundle[minecraft:bundle_contents=[{id:\"minecraft:dirt\",count:1},{id:\"minecraft:stone\",count:1}]]");
+		context.waitTicks(5);
+
+		context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+		context.waitTicks(5);
+		check(scrollOverBundle(context, HOTBAR_START, IMAGE_HEIGHT), "Mausrad wählt im Inventar ein Item im Bündel");
+		context.setScreen(() -> null);
+		context.waitTicks(5);
+
+		SimpleContainer chest = new SimpleContainer(27);
+		server.runOnServer(s -> player(s).openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, chest), Component.literal("Test"))));
+		context.waitTicks(5);
+		check(scrollOverBundle(context, 27 + 27, CHEST_IMAGE_HEIGHT), "Mausrad wählt in der Truhe ein Item im Bündel");
+		server.runOnServer(s -> player(s).closeContainer());
+		context.waitTicks(5);
+		server.runCommand("clear @a");
+	}
+
+	/** Scrollt über dem Bündel im Slot des offenen Menüs und meldet, ob danach ein Item darin ausgewählt ist. */
+	private static boolean scrollOverBundle(final ClientGameTestContext context, final int slotIndex, final int imageHeight) {
+		double[] position = context.computeOnClient(minecraft -> {
+			Slot slot = minecraft.player.containerMenu.slots.get(slotIndex);
+			int scale = minecraft.getWindow().getGuiScale();
+			int left = (minecraft.getWindow().getGuiScaledWidth() - IMAGE_WIDTH) / 2;
+			int top = (minecraft.getWindow().getGuiScaledHeight() - imageHeight) / 2;
+			return new double[]{(left + slot.x + 8) * scale, (top + slot.y + 8) * scale};
+		});
+		context.getInput().setCursorPos(position[0], position[1]);
+		context.waitTicks(2);
+		check(context.computeOnClient(minecraft -> BundleItem.getSelectedItemIndex(minecraft.player.containerMenu.slots.get(slotIndex).getItem())) == -1,
+			"Vor dem Scrollen ist im Bündel nichts ausgewählt");
+		context.getInput().scroll(-1);
+		context.waitTicks(2);
+		return context.computeOnClient(minecraft -> BundleItem.getSelectedItemIndex(minecraft.player.containerMenu.slots.get(slotIndex).getItem())) >= 0;
 	}
 
 	/** Ebnet und räumt eine Fläche vor dem Spieler frei, damit kein Hügel oder Baum die Wurfbahn versperrt. */
