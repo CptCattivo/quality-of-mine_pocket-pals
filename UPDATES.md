@@ -2,6 +2,25 @@
 
 Neuester Eintrag oben.
 
+## 2026-12-11 (2)
+
+Mod-Version 3.2.0 → 3.3.0. Abhängigkeiten unverändert.
+
+### Versionsprüfung über die Mod Protocol API
+
+- Der eigene Handshake (Paket `feature/handshake`, Versions-Payloads, Konfigurations-Task) ist entfallen. Stattdessen steht in
+  `fabric.mod.json` unter `custom` → `fabric:mod_protocol_v1` die Bedingung `"require_client": "${version}"`.
+- Der Server lässt weiterhin nur Clients mit genau derselben Mod-Version ein. Clients ohne die Mod oder mit Vanilla-Minecraft
+  lehnt er ab. Die Meldung ist übersetzt und listet alle abweichenden Mods auf einmal, nicht mehr nur die erste.
+- Wie bisher verlangt nur der Server die Mod. Ein Client mit der Mod kann weiterhin andere Server betreten.
+- Der Gametest gegen den dedizierten Server prüft jetzt, dass der Server die Protokollversion des Clients kennt.
+- Die Mod Protocol API ist in der Fabric API noch als experimentell markiert. Sie ist aber Teil der Fabric API und wird mit ihr ausgeliefert.
+
+### Kontexte für Tasten (Key Mapping API)
+
+- G (Gürtel benutzen) wirkt nur im Spiel (`IN_GAME`).
+- Die Steuerung zeigt Konflikte damit nur noch, wenn beide Tasten in derselben Situation wirken.
+
 ## 2026-12-11
 
 Update auf Minecraft 26.4, Mod-Version 3.1.1 → 3.2.0.
@@ -34,6 +53,6 @@ Loom 1.20 braucht mindestens Gradle 9.9.
 
 ### Offene Punkte und Empfehlungen
 
-- **Mod Protocol API** (seit Fabric API 0.167): Sie prüft beim Beitritt, ob Client und Server passende Protokollversionen haben, deklariert in `fabric.mod.json`. Sie könnte den eigenen Handshake ersetzen. Das betrifft das gemeinsame Grundgerüst aller Mods und ist noch nicht umgesetzt.
-- **Key-Mapping-Kontexte** (seit Fabric API 0.167): Tasten, die nur im Spiel oder nur in Menüs wirken, würden sich dann nicht mehr gegenseitig als Konflikt melden. Noch nicht umgesetzt.
+- **Mod Protocol API** (seit Fabric API 0.167): umgesetzt, siehe Eintrag „2026-12-11 (2)“.
+- **Key-Mapping-Kontexte** (seit Fabric API 0.167): umgesetzt, siehe Eintrag „2026-12-11 (2)“.
 - Minecraft 26.4.1 ist als Release Candidate angekündigt.

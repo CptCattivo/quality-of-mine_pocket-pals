@@ -3,11 +3,15 @@ package de.qualityofmine.pocketpals.gametest;
 import static de.qualityofmine.pocketpals.gametest.PocketPalsClientGameTest.check;
 import static de.qualityofmine.pocketpals.gametest.PocketPalsClientGameTest.player;
 
+import de.qualityofmine.pocketpals.PocketPals;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.modprotocol.v1.ModProtocolIds;
+import net.fabricmc.fabric.api.modprotocol.v1.RemoteModVersionLookup;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
@@ -28,9 +32,17 @@ public final class PocketPalsServerGameTest implements FabricClientGameTest {
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(20);
 
-			check(context.computeOnClient(minecraft -> minecraft.player != null), "Der Client ist auf dem Server, die Versionsabfrage ist bestanden");
+			check(context.computeOnClient(minecraft -> minecraft.player != null), "Der Client ist auf dem Server");
+			// Die Mod Protocol API der Fabric API lässt nur Clients mit derselben Mod-Version ein
+			String clientVersion = server.computeOnServer(s -> RemoteModVersionLookup.getRemoteVersion(
+				s.getPlayerList().getPlayers().getFirst(), ModProtocolIds.mod(PocketPals.MOD_ID)));
+			check(modVersion().equals(clientVersion), "Der Server kennt die Protokollversion des Clients: " + clientVersion);
 
 		}
 	}
 
+	/** Die Version aus fabric.mod.json, also die aus gradle.properties. */
+	private static String modVersion() {
+		return FabricLoader.getInstance().getModContainer(PocketPals.MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString();
+	}
 }

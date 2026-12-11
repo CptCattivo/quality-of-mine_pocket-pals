@@ -2,10 +2,8 @@ package de.qualityofmine.pocketpals;
 
 import java.util.List;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import de.qualityofmine.pocketpals.feature.belt.BeltFeature;
-import de.qualityofmine.pocketpals.feature.handshake.ModHandshakeFeature;
 import de.qualityofmine.pocketpals.feature.pokeball.PokeballFeature;
 
 /**
@@ -21,15 +19,9 @@ public final class PocketPals implements ModInitializer {
 		return Identifier.fromNamespaceAndPath(NAMESPACE, path);
 	}
 
-	/** Die Version aus fabric.mod.json, also die aus gradle.properties. */
-	public static String version() {
-		return FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString();
-	}
-
 	@Override
 	public void onInitialize() {
 		List<Feature> features = List.of(
-			new ModHandshakeFeature(),
 			new PokeballFeature(),
 			new BeltFeature()
 		);

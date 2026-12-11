@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.qualityofmine.pocketpals.Feature;
 import de.qualityofmine.pocketpals.PocketPals;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -47,7 +48,8 @@ public final class BeltClientFeature implements Feature {
 	@Override
 	public void initialize() {
 		// Die Kennung stammt noch aus der Zeit, als die Taste nur Bälle warf. So bleibt eine geänderte Belegung erhalten.
-		useKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.qualityofmine.throw_belt_ball", InputConstants.KEY_G, KEY_CATEGORY));
+		useKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.qualityofmine.throw_belt_ball", InputConstants.KEY_G, KEY_CATEGORY),
+			KeyMappingContext.IN_GAME);
 		ClientTickEvents.END_CLIENT_TICK.register(BeltClientFeature::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, PocketPals.id("belt"), BeltClientFeature::extract);
 	}

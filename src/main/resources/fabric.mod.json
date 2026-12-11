@@ -32,5 +32,10 @@
 		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"custom": {
+		"fabric:mod_protocol_v1": {
+			"require_client": "${version}"
+		}
 	}
 }
